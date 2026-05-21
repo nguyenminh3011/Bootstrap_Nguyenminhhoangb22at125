@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập Quản trị</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <style>
+        /* Căn giữa form ra giữa màn hình */
+        body { background-color: #f4f7f6; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        .login-box { width: 350px; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .login-title { text-align: center; margin-bottom: 20px; color: #2c3e50; }
+    </style>
+</head>
+<body>
+
+    <div class="login-box">
+        <h3 class="login-title"><span class="glyphicon glyphicon-lock"></span> Đăng Nhập</h3>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" class="form-control" placeholder="admin@example.com" required>
+            </div>
+            <div class="form-group">
+                <label>Mật khẩu</label>
+                <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Vào Hệ Thống</button>
+            
+            <p id="error-msg" class="text-danger text-center" style="margin-top: 15px; display: none;"></p>
+        </form>
+    </div>
+
+    <script>
+        // Xử lý khi bấm nút Đăng nhập
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault(); // Ngăn trình duyệt tự tải lại trang
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                // Gọi sang Backend Node.js cổng 3000
+                const response = await fetch('http://localhost:3000/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email, password: password })
+                });
+                
+                const data = await response.json();
+
+                if (data.success) {
+                    // Lưu vào sessionStorage thay vì localStorage
+                    sessionStorage.setItem('isLoggedIn', 'true');
+                    sessionStorage.setItem('userId', data.userId); 
+                    
+                    window.location.href = 'index.html';
+                } else {
+                    // Nếu sai: Hiện lỗi báo đỏ
+                    const errorMsg = document.getElementById('error-msg');
+                    errorMsg.innerText = data.message; // Lấy câu báo lỗi từ Backend
+                    errorMsg.style.display = 'block';
+                }
+            } catch (err) {
+                alert("Không thể kết nối đến Máy chủ (Backend đang tắt?)");
+            }
+        });
+    </script>
+</body>
+</html>
